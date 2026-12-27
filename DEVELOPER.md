@@ -14,7 +14,19 @@
 ```text
 ├── server.ts                  # Express 后端、自动派单引擎、30s 巡检与订阅调度器
 ├── server-seed.ts             # 单旗舰店初始种子数据（高新旗舰总站）
-├── src/                       # 管理后台 / 送水工台 / 小程序模拟器前端源码
+├── src/                       # 管理后台 / 送水工台 / 站长掌上极速台 / 小程序模拟器
+│   ├── App.tsx                # 统一状态调度、API 封装、全局 Esc 关闭弹窗与独立手机模式
+│   ├── types.ts               # 全局数据模型定义
+│   ├── utils/                 # format.ts / quickParse.ts（微信一句话识别）/ hooks
+│   └── components/
+│       ├── MemberSearchSelect.tsx  # 手机尾号快筛会员选择器（inline 核验面板 / combobox 弹窗）
+│       ├── WorkflowMap.tsx         # 交互式大图业务流程图（卖水 6 步 / 开业 3 步 / 异常核销）
+│       ├── QuickHelpDrawer.tsx     # 顶部「使用帮助」上下文 3 步向导抽屉
+│       ├── HelpCenterView.tsx      # 大白话图文帮助中心与新手 FAQ
+│       ├── ManagerMobileView.tsx   # 站长掌上极速台（支持页面、居中弹窗、/?mode=mobile 三模式）
+│       ├── QuickOrderModal.tsx     # 来电快速录单（尾号核验 + 查无此人一键转新客建档）
+│       ├── PrintReportModal.tsx    # A4 打印/PDF 导出（屏蔽后台背景穿帮）
+│       └── ...                     # Dashboard / AutoDispatch / Orders / Members / Inventory / Courier / MiniProgram / Finance / Invoices / Marketing / MultiStation / Integrations
 ├── miniprogram/               # 原生微信小程序工程（4 个真实页面）
 │   ├── project.config.json    # 微信开发者工具配置（上线前替换 appid）
 │   ├── app.json / app.js / app.wxss
@@ -183,7 +195,68 @@ server {
 
 ---
 
-## 7. 常见问题排查（FAQ）
+## 7. 环境变量说明（对照 `.env.example`）
+
+| 变量名 | 默认值 | 作用说明 |
+| --- | --- | --- |
+| `PORT` | `3000` | Express 服务监听端口 |
+| `APP_URL` | 空 | 公网访问根地址（用于生成的 Windows `.bat` 启动器与小程序模板回调） |
+| `DATA_DIR` | `<root>/data` | `db.json` 与滚动备份 `db.backup.json` 的持久化目录 |
+| `ADMIN_API_TOKEN` | 空 | 设置后，敏感管理接口强制校验 `Authorization: Bearer <token>` |
+| `WECOM_WEBHOOK_URL` | 空 | 服务端默认企业微信群机器人 Webhook 地址（官方域名白名单校验） |
+| `SMS_ACCESS_KEY_ID` / `SMS_ACCESS_KEY_SECRET` | 空 | 接入阿里云/腾讯云真实短信 SDK 时使用（仅服务端） |
+| `WECHAT_MP_APPID` / `WECHAT_MP_SECRET` | 空 | 正式环境后端 `wx.login` 换取 `openid` 时使用（严禁暴露至前端） |
+| `GEMINI_API_KEY` | 空 | 运行环境预留变量 |
+
+---
+
+## 8. 后端 REST API 速查表
+
+> 所有写操作返回最新完整 `{ state, ... }` 以保持多端状态即时一致；未知 `/api/*` 路径统一返回 JSON `404`。
+
+| 分组 | 方法与路径 | 说明 |
+| --- | --- | --- |
+| 系统与备份 | `GET /api/health` | 健康探针（模式、`distReady`、企微状态等） |
+| 系统与备份 | `GET /api/bootstrap` | 拉取全量初始业务状态 |
+| 系统与备份 | `POST /api/reset-demo` | 重置为默认单旗舰店演示快照 |
+| 系统与备份 | `PATCH /api/settings` | 更新旗舰店基础设置 |
+| 系统与备份 | `GET /api/backup/export` · `POST /api/backup/restore` | 导出/恢复数据库 JSON 快照 |
+| 门店与会员 | `POST /api/stations` | 新增分站/门店 |
+| 门店与会员 | `POST /api/members` · `DELETE /api/members/:id` | 新增/删除会员 |
+| 门店与会员 | `POST /api/members/import` | Excel 解析后批量导入历史会员 |
+| 门店与会员 | `PATCH /api/members/:id/barrels` | 客户欠桶登记与收桶平账 |
+| 门店与会员 | `POST /api/mp/register` | 小程序会员自主注册 / 手机号直登 |
+| 周期订阅 | `GET / POST /api/subscriptions` | 查询 / 创建周期自动送水订阅 |
+| 周期订阅 | `PATCH / DELETE /api/subscriptions/:id` | 启停/修改/删除订阅 |
+| 周期订阅 | `POST /api/subscriptions/:id/trigger` | 立即触发一次订阅自动派单 |
+| 送水工 | `POST /api/couriers` · `PATCH /api/couriers/:id/status` | 绑定送水工与切换在岗状态 |
+| 订单全链路 | `POST /api/orders` | 创建订单（含自动派单、建档与企微推送） |
+| 订单全链路 | `POST /api/orders/simulate-call` | 模拟来电一键触发全自动流转 |
+| 订单全链路 | `PATCH /api/orders/:id/dispatch` · `POST /api/orders/:id/escalate` | 手动派单/改派 与 超时升级转派 |
+| 订单全链路 | `PATCH /api/orders/:id/accept` · `deliver` · `receipt` | 送水工接单、出发配送与回单记空桶 |
+| 订单全链路 | `PATCH /api/orders/:id/exception` · `cancel` | 上报/闭环异常 与 取消订单退回资产 |
+| 订单全链路 | `POST /api/orders/:id/verify-qr` | 核销静态收款码转账到账 |
+| 财务与开票 | `PATCH /api/orders/:id/reconcile` · `POST /api/finance/reconcile-batch` | 单笔/批量财务对账核销 |
+| 财务与开票 | `POST /api/invoices` | 开具电子普通发票 / 增值税专用发票 |
+| 库存与营销 | `PATCH /api/inventory/:productId` | 满桶/空桶补货、盘点与报损 |
+| 库存与营销 | `POST /api/recharge` · `POST /api/points/redeem` | 会员储值充值 与 积分兑换 |
+| 库存与营销 | `POST /api/coupons` · `POST /api/coupons/:id/issue` | 新建优惠券 与 定向群发 |
+| 集成与下载 | `PATCH /api/automation/:id` · `PATCH /api/integrations` | 自动化规则阈值 与 企微/短信配置 |
+| 集成与下载 | `POST /api/wecom/test-webhook` · `POST /api/sms/send` | 企微 Webhook 测试与短信发送 |
+| 集成与下载 | `GET /api/download/windows-launcher` | 下载 Windows `.bat` 独立应用启动器 |
+| 集成与下载 | `GET /api/download/miniprogram-template` | 导出原生微信小程序源码包 JSON |
+
+---
+
+## 9. 推送到 GitHub 与协作注意事项
+
+1. 确认 **`.gitignore`** 已忽略 `node_modules/`、`dist/`、`dist-server/`、`.env` 以及本地敏感备份文件，严禁提交真实 `WECOM_WEBHOOK_URL`、`ADMIN_API_TOKEN`、`WECHAT_MP_SECRET` 或真实客户隐私数据。
+2. 分享到公开仓库前，建议先在系统内执行一次干净状态重置，或确保 `data/db.json` 仅包含演示用假数据。
+3. 提 PR / 演示前统一执行：`npm run lint && npm run build && npm run verify`。
+
+---
+
+## 10. 常见问题排查（FAQ）
 
 1. **`npm run build` 后执行 `npm start` 报 404 或数据不见了？**
    - 检查启动日志打印的 `(data: ...)` 路径，确保部署时设置固定 `DATA_DIR`（如 `/var/data/qingquan`），并确认已先执行 `npm run build`。
@@ -193,3 +266,8 @@ server {
    - 必须填写官方群机器人地址（`https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...`）并勾选「启用真实 Webhook HTTP POST 推送」，点击「保存企微配置」后再点测试。出于安全考虑，后端会拒绝非官方域名。
 4. **公网部署后如何保护管理后台接口？**
    - 在服务器 `.env` 中设置强随机字符串 `ADMIN_API_TOKEN=<随机密钥>`，管理端请求需携带 `Authorization: Bearer <token>`（`GET /api/health` 与小程序会员端接口保持可访问）。建议同时在 Nginx 层启用 Basic Auth 或 IP 白名单作为门店管理后台的双重保护。
+5. **交互设计约定（二次开发必读）**
+   - **选会员场景**：统一复用 `src/components/MemberSearchSelect.tsx`（支持手机尾号 4 位高亮置顶筛选与无结果一键转新客），避免退回原生 `<select>`。
+   - **弹窗/抽屉**：统一支持显式关闭按钮、点击遮罩空白处关闭与全局 `Escape` 关闭。
+   - **打印/导出 PDF**：新增全屏弹窗或侧边栏容器需配合 `.no-print` 类名，防止 A4 打印时背景穿帮。
+
