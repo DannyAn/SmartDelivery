@@ -1,0 +1,38 @@
+<view class="container">
+  <view wx:if="{{!member}}" class="card">
+    <view class="muted">请先在「订水」页面使用手机号登录或注册会员</view>
+  </view>
+
+  <block wx:else>
+    <view class="card">
+      <view class="title">新增周期送水订阅</view>
+      <view class="muted" style="margin-bottom:16rpx;">到期后后台自动下单并推送企业微信派单给送水工，无需反复打电话</view>
+      <view class="row" style="margin-bottom:16rpx;gap:12rpx;">
+        <view class="btn-outline" style="flex:1;background:{{intervalDays===3?'#EDF6F9':'#FFF'}}" data-days="3" bindtap="onInterval">每 3 天</view>
+        <view class="btn-outline" style="flex:1;background:{{intervalDays===7?'#EDF6F9':'#FFF'}}" data-days="7" bindtap="onInterval">每 7 天</view>
+        <view class="btn-outline" style="flex:1;background:{{intervalDays===14?'#EDF6F9':'#FFF'}}" data-days="14" bindtap="onInterval">每 14 天</view>
+      </view>
+      <view class="row" style="margin-bottom:20rpx;">
+        <text>每次配送数量</text>
+        <view class="row" style="gap:16rpx;">
+          <view class="btn-outline" data-delta="-1" bindtap="onQty">-</view>
+          <text style="font-weight:600;">{{quantity}} 桶</text>
+          <view class="btn-outline" data-delta="1" bindtap="onQty">+</view>
+        </view>
+      </view>
+      <view class="btn-primary" bindtap="onCreate">开启周期订阅</view>
+    </view>
+
+    <view class="card" wx:for="{{subscriptions}}" wx:key="id">
+      <view class="row">
+        <view style="font-weight:600;">{{item.productName}} × {{item.quantity}}</view>
+        <view style="color:{{item.active ? '#059669' : '#64748B'}};font-size:24rpx;">{{item.active ? '生效中' : '已暂停'}}</view>
+      </view>
+      <view class="muted" style="margin:8rpx 0 16rpx;">每 {{item.intervalDays}} 天自动配送 · {{item.preferredSlot}}</view>
+      <view class="row" style="gap:12rpx;">
+        <view class="btn-outline" style="flex:1;" data-id="{{item.id}}" data-active="{{item.active}}" bindtap="onToggle">{{item.active ? '暂停' : '恢复'}}</view>
+        <view class="btn-outline" style="flex:1;border-color:#E11D48;color:#E11D48;" data-id="{{item.id}}" bindtap="onDelete">取消订阅</view>
+      </view>
+    </view>
+  </block>
+</view>

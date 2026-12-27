@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  /* Microsoft YaHei primary commercial font stack for crisp Windows & macOS CJK legibility */
+  --font-sans: "Microsoft YaHei", "微软雅黑", "PingFang SC", "Hiragino Sans GB", "Heiti SC", "WenQuanYi Micro Hei", system-ui, sans-serif;
+  --font-mono: "Consolas", "Microsoft YaHei", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-brand: #0B6E8E;
+  --color-brand-hover: #08546D;
+  --color-brand-soft: #EBF5F8;
+  --color-navy: #0C1826;
+  --color-navy-soft: #13283D;
+  --color-ink: #0C1826;
+  --color-ink-secondary: #435366;
+  --color-ink-muted: #66788A;
+  --color-canvas: #F2F5F8;
+  --color-surface: #FFFFFF;
+  --color-line: #DCE3EB;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: var(--font-sans);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle single-elevation commercial surface */
+.pro-card {
+  background-color: #FFFFFF;
+  border: 1px solid #DCE3EB;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(12, 24, 38, 0.04);
+}
+
+/* Refined focus accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0B6E8E;
+  outline-offset: 1px;
+}
+
+/* Smooth thin scrollbars for workspace tables and sidebars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+}

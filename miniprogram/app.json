@@ -1,0 +1,40 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/subscribe/subscribe",
+    "pages/orders/orders",
+    "pages/recharge/recharge"
+  ],
+  "window": {
+    "navigationBarTitleText": "清泉智送",
+    "navigationBarBackgroundColor": "#0B6E8E",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F5F7FA"
+  },
+  "tabBar": {
+    "color": "#64748B",
+    "selectedColor": "#0B6E8E",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "订水"
+      },
+      {
+        "pagePath": "pages/subscribe/subscribe",
+        "text": "周期订阅"
+      },
+      {
+        "pagePath": "pages/recharge/recharge",
+        "text": "充值"
+      },
+      {
+        "pagePath": "pages/orders/orders",
+        "text": "订单/开票"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

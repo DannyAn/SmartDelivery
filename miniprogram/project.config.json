@@ -1,0 +1,15 @@
+{
+  "description": "清泉智送 — 桶装水水站会员端微信小程序",
+  "projectname": "qingquan-water-miniprogram",
+  "appid": "wx9b4d1234a8f0c712",
+  "compileType": "miniprogram",
+  "libVersion": "3.4.0",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  },
+  "condition": {}
+}

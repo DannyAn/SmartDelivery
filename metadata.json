@@ -1,0 +1,6 @@
+{
+  "name": "清泉智送 — 桶装水水站会员管理系统",
+  "description": "面向多站连锁桶装水水站的全自动派单与会员管理系统，集成企业微信派单回单、微信小程序自主下单、短信提醒、财务对账开票、积分营销及 Windows PC 桌面安装。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

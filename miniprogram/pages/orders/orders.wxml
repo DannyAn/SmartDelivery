@@ -1,0 +1,20 @@
+<view class="container">
+  <view wx:if="{{!member}}" class="card">
+    <view class="muted">请先在「订水」页面使用手机号登录</view>
+  </view>
+  <view wx:elif="{{orders.length === 0}}" class="card">
+    <view class="muted">暂无历史订单</view>
+  </view>
+  <view class="card" wx:for="{{orders}}" wx:key="id">
+    <view class="row" style="margin-bottom:8rpx;">
+      <text style="font-weight:600;">{{item.orderNo}}</text>
+      <text style="color:#0B6E8E;font-size:24rpx;">{{item.status}}</text>
+    </view>
+    <view class="muted" style="margin-bottom:14rpx;">{{item.productName}} × {{item.quantity}} · ¥{{item.totalAmount}}</view>
+    <view class="row">
+      <text class="muted">送水工：{{item.courierName || '待派单'}}</text>
+      <view wx:if="{{!item.invoiceId}}" class="btn-outline" data-order="{{item}}" bindtap="onInvoice">一键开票</view>
+      <text wx:else style="color:#059669;font-size:24rpx;">已开票</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,53 @@
+<view class="container">
+  <view wx:if="{{!member}}" class="card">
+    <view class="title">手机号快捷登录 / 新会员注册</view>
+    <view class="muted" style="margin-bottom:20rpx;">老会员输入手机号直接登录；新会员填完姓名与地址即刻建档并领取新人券</view>
+    <input class="input" type="number" maxlength="11" placeholder="11 位手机号 *" data-field="phone" bindinput="onInput" />
+    <input class="input" placeholder="姓名（新会员必填）" data-field="name" bindinput="onInput" />
+    <input class="input" placeholder="送水详细地址（新会员必填）" data-field="address" bindinput="onInput" />
+    <input class="input" placeholder="所在片区（如：天府二街）" value="{{form.zone}}" data-field="zone" bindinput="onInput" />
+    <view class="btn-primary" bindtap="onRegister">立即登录 / 注册</view>
+  </view>
+
+  <block wx:else>
+    <view class="hero">
+      <view class="row">
+        <view>
+          <view style="font-size:26rpx;opacity:0.9;">{{member.name}} · {{member.zone}}</view>
+          <view style="font-size:52rpx;font-weight:700;margin-top:8rpx;">{{member.remainingTickets}} <text style="font-size:24rpx;font-weight:400;">张剩余水票</text></view>
+        </view>
+        <view style="text-align:right;font-size:24rpx;opacity:0.9;">
+          <view>余额 ¥{{member.balance}}</view>
+          <view>积分 {{member.points}}</view>
+          <view style="margin-top:10rpx;text-decoration:underline;" bindtap="onLogout">切换账号</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="title">选择桶装水</view>
+      <view wx:for="{{products}}" wx:key="id" bindtap="pickProduct" data-id="{{item.id}}"
+        style="padding:18rpx;margin-bottom:12rpx;border-radius:10rpx;border:2rpx solid {{selectedProductId === item.id ? '#0B6E8E' : '#E2E8F0'}};background:{{selectedProductId === item.id ? '#EDF6F9' : '#FFFFFF'}};">
+        <view style="font-weight:600;">{{item.name}}</view>
+        <view class="muted">水票 ¥{{item.ticketPrice}} · 零售 ¥{{item.retailPrice}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="row" style="margin-bottom:20rpx;">
+        <text>订购数量</text>
+        <view class="row" style="gap:16rpx;">
+          <view class="btn-outline" data-delta="-1" bindtap="changeQty">-</view>
+          <text style="font-weight:600;min-width:48rpx;text-align:center;">{{qty}}</text>
+          <view class="btn-outline" data-delta="1" bindtap="changeQty">+</view>
+        </view>
+      </view>
+      <view class="row" style="margin-bottom:24rpx;gap:12rpx;">
+        <view class="btn-outline" style="flex:1;background:{{payMethod==='ticket'?'#EDF6F9':'#FFF'}}" data-method="ticket" bindtap="pickPay">水票抵扣</view>
+        <view class="btn-outline" style="flex:1;background:{{payMethod==='qr_manual'?'#EDF6F9':'#FFF'}}" data-method="qr_manual" bindtap="pickPay">收款码转账</view>
+        <view class="btn-outline" style="flex:1;background:{{payMethod==='cod'?'#EDF6F9':'#FFF'}}" data-method="cod" bindtap="pickPay">货到付款</view>
+      </view>
+      <view class="btn-primary" bindtap="onSubmitOrder">立即下单（自动派单）</view>
+    </view>
+  </block>
+</view>

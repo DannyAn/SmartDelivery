@@ -1,0 +1,11 @@
+<view class="container">
+  <view class="card" wx:for="{{packages}}" wx:key="id">
+    <view class="row">
+      <view>
+        <view class="title" style="margin-bottom:4rpx;">{{item.title}}</view>
+        <view class="muted">送 ¥{{item.bonusBalance}} + {{item.bonusTickets}} 张水票 + {{item.bonusPoints}} 积分</view>
+      </view>
+      <view class="btn-primary" style="padding:14rpx 28rpx;" data-id="{{item.id}}" bindtap="onRecharge">¥{{item.amount}}</view>
+    </view>
+  </view>
+</view>
